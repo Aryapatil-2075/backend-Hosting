@@ -1,4 +1,4 @@
-import bcrypt from 'bcrypt';
+import bcryptjs from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env';
 import { AppError } from '../errors/AppError';
@@ -38,7 +38,7 @@ export async function register(input: { name?: unknown; email?: unknown; passwor
     throw new AppError(409, 'email is already registered');
   }
 
-  const passwordHash = await bcrypt.hash(input.password, SALT_ROUNDS);
+  const passwordHash = await bcryptjs.hash(input.password, SALT_ROUNDS);
   const user = await UserModel.create({ name, email, passwordHash, role: 'user' });
   return { token: signToken(user), user: toPublicUser(user) };
 }
@@ -50,7 +50,7 @@ export async function login(email: unknown, password: unknown): Promise<AuthResu
   }
 
   const user = await UserModel.findOne({ email: email.trim().toLowerCase() }).select('+passwordHash');
-  if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+  if (!user || !(await bcryptjs.compare(password, user.passwordHash))) {
     throw invalid;
   }
   return { token: signToken(user), user: toPublicUser(user) };
